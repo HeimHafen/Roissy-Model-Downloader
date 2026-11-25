@@ -1,0 +1,408 @@
+{
+  "candidates": [
+    {
+      "name": "Sofa by Modenese Interiors",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Gilded square side table by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Traditional marble top side table by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Round Coffee Table With Wooden Top",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Victorian side table",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Victorian Antique Wooden Table – Game Ready",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Fancy Victorian Fireplace",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Baroque classy sofa by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Round Tea Table",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Refined Venetian 3-Seater Sofa",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "White Victorian Armchair",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Baroque Wooden Figured Coffee Table",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Baroque Armchair With Armrest",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Royal throne armchair by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "La Parisienne Four Poster Bed",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Victorian Style Bed",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Victorian dressing table",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Silver Edge Night Table by MODENESE",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Linear Elegance Chest Of Drawers by MODENESE",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Antique Dresser",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Antique Wooden Wardrobe",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Vintage bedside table",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Elegant Vintage Oak Office Desk",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique wooden bookcase - Game model",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique wooden desk with props",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Bookcase",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique Desk",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Vintage Books",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique old opened book",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique Book Small",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique Mantel Clock",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Harmony Upholstered Dining Chair",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Gorgeous Classic Chair",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "1977.182 Covered Tureen on Stand (Pot-à-oille)",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "2017.61 Dish with Ginkgo Leaves",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Antique Tea Pot 001",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "2010.2 Pair of Candelabra",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Renaissance Round Dining Table",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "5 doors sideboard",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Lacquered display cabinet by MODENESE",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Antique Wall Light",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Murano chandelier",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Crystal Cascade Chandelier",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Antique Table Glow",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "1920s Table Lamps Type A",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "1920s Table Lamps Type C",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Fine Persian Heriz Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Persian Nain Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Old Persian Tudeshk Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Persian Mahal Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Antique Persian Mahal Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Persian Qashqai Rug",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Signed Persian Nain Square Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Tekeh Bukhara Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Grand Piano",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "NMI Carolan harp",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "Vintage Gramophone",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "Old Gramophone",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "1986.85 Jar with Dragon Design",
+      "room": "Porzellan"
+    },
+    {
+      "name": "1963.514 Vase",
+      "room": "Porzellan"
+    },
+    {
+      "name": "1962.154 Jar with Lion-Head Handles",
+      "room": "Porzellan"
+    },
+    {
+      "name": "1986.69 Jar with Dragon and Clouds Design",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Royal Vase Stand",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Baroque Solid Wood Vase Stand",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Exquisite Vase Stand",
+      "room": "Porzellan"
+    },
+    {
+      "name": "12671 Vase Stand - Modenese Gastone",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Bust of Augustus",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Julius Caesar marble bust",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "MARCUS AURELIUS - BRITISH MUSEUM",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Joseph Hume Marble Bust",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Golden Picture Frame",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Elegant Marble Sculpture",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "The eagle finder",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Curtains 3D Model - Window Drapes",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Animated Curtains Low Poly",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Curtains",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Old Fashioned Clock - 4096px²",
+      "room": "Dekoration"
+    },
+    {
+      "name": "CLASSIC SOLID WOOD CONSOLE",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Luxury Gold Carved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Royal Victorian Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Exquisite Craved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Royal Carved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Victorian Carved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "3DDecember 2021 - Copper Pots and Pans",
+      "room": "Küche"
+    },
+    {
+      "name": "Vintage Kitchen",
+      "room": "Küche"
+    },
+    {
+      "name": "Assorted Old Pots",
+      "room": "Küche"
+    },
+    {
+      "name": "Cazo de cobre",
+      "room": "Küche"
+    },
+    {
+      "name": "Old Fireplace",
+      "room": "Küche"
+    },
+    {
+      "name": "Photorealistic Bathtub",
+      "room": "Bad"
+    },
+    {
+      "name": "Wash Basin Stand",
+      "room": "Bad"
+    },
+    {
+      "name": "Lavabo",
+      "room": "Bad"
+    },
+    {
+      "name": "Tritonen- und Najadenbrunnen",
+      "room": "Schlosspark"
+    },
+    {
+      "name": "Rossbändiger",
+      "room": "Schlosspark"
+    },
+    {
+      "name": "Simple Marble Fountain",
+      "room": "Schlosspark"
+    },
+    {
+      "name": "Fontana del Mascherone di Santa Sabina (Rome)",
+      "room": "Schlosspark"
+    }
+  ],
+  "owned": [
+    "Rococo Cream Sofa by Modenese",
+    "Timeless Round Side Table by Modenese",
+    "Marble Bust 01",
+    "Fancy Picture Frame 01",
+    "Fancy Picture Frame 02",
+    "Orgue de la Chapelle Royale",
+    "Vase mit Chinoiseriedekor Meissen",
+    "Simplicity Dormeuse by Modenese",
+    "Antique Wardrobe Free",
+    "Hand Carved Side Table by Modenese",
+    "Classic Wooden Round Table",
+    "Luxury Entrance Panel",
+    "Baroque Gold Sofa by Modenese",
+    "Classic Solid Wood Marble-Top Console",
+    "Exquisite Rectangular Mirror",
+    "Grand Rococo Armchair by Modenese",
+    "Antique Bronze & Crystal Chandelier",
+    "2020.421 Garniture Set One Clock and 2 Vases",
+    "Venetian Gold Armchair by Modenese",
+    "Flower Bouquet",
+    "Fine Persian Esfahan Carpet",
+    "Baroque upholstered armchair by Modenese"
+  ]
+}

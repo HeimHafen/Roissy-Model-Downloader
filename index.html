@@ -1,0 +1,467 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="roissy-release" content="1.2.1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roissy · Model Downloader V1.2.1</title><style>
+:root{color-scheme:light;--ink:#282721;--mut:#777268;--gold:#a18452;--line:#ddd5c6;--paper:#f7f4ed}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}header{background:#262d28;color:#faf4e6;padding:32px max(18px,calc((100% - 1040px)/2));border-bottom:4px solid #b89b63}header small{letter-spacing:.2em;color:#d4ba87}h1{font:normal 34px Georgia,serif;margin:8px 0}h2{font:normal 23px Georgia,serif;margin:0 0 12px}main{max-width:1080px;margin:auto;padding:16px}section{background:#fffdf9;border:1px solid var(--line);border-radius:13px;padding:18px;margin:14px 0}p{line-height:1.5;margin:8px 0}small,.muted{color:var(--mut)}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}button,input,select{font:inherit;border-radius:8px;border:1px solid #c8bfaf;padding:11px 12px;min-height:44px}button{background:#fff;cursor:pointer;color:var(--ink)}button.primary{background:#344639;color:#fff;border-color:#344639}button:disabled{opacity:.45;cursor:default}input{min-width:0;background:#fff}input[type=checkbox]{min-height:20px;width:20px;accent-color:#344639}input[type=password],input[type=search],input[type=text]{flex:1;min-width:150px}a{color:#70582f;text-decoration:underline;text-underline-offset:3px}label{display:block}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:#eee9de;padding:12px;border-radius:8px}.stats strong{font:normal 29px Georgia;display:block}.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center}.item .text{flex:1;min-width:0;overflow-wrap:anywhere}.item img{width:76px;height:65px;object-fit:cover;border-radius:6px}.item button{padding:8px}.tag{display:inline-block;color:#685938;background:#eee6d5;padding:3px 7px;border-radius:5px;font-size:12px}.warn{color:#9c4826}.ok{color:#2b6742}#log{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;font:13px ui-monospace,monospace}details summary{cursor:pointer;padding:8px 0}progress{width:100%;height:12px}footer{font-size:12px;color:var(--mut);padding:16px 0}#catalog{max-height:480px;overflow:auto;padding-right:5px}@media(max-width:540px){header{padding:22px 18px}h1{font-size:29px}section{padding:13px}.stats div{padding:9px}.stats strong{font-size:25px}.item{flex-wrap:wrap}.item .text{min-width:140px}.item img{width:58px;height:58px}}
+.auto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.auto-grid label{font-size:13px;color:var(--mut)}.auto-grid select{display:block;width:100%;margin-top:4px}#results,#owned{max-height:650px;overflow:auto}#owned .item{font-size:14px}.tag.warn{background:#fae8d7;color:#8b411c}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a18452;outline-offset:2px}input[type=file]{max-width:100%;height:auto}main{padding-bottom:max(20px,env(safe-area-inset-bottom))}</style></head><body><header><small>CHÂTEAU GRAND ROISSY · V1.2.1</small><h1>Model Downloader</h1><p>Deine kuratierte Bibliothek für das gesamte Schloss. Modelle bereitgestellt von <a style="color:#ead5a9" href="https://sketchfab.com/" target="_blank" rel="noopener">Sketchfab</a>.</p></header><main><div class="stats"><div><strong id="countCatalog">–</strong><small>Kandidaten</small></div><div><strong id="countOwned">–</strong><small>Bereits gesammelt</small></div><div><strong id="countQueue">0</strong><small>Downloadliste</small></div></div>
+<section><h2>01 · Sketchfab verbinden</h2><p class="muted">Kein Passwort eingeben. Dein persönlicher API-Token wird nur im Arbeitsspeicher dieser Seite gehalten und ausschließlich an die offizielle Sketchfab-API gesendet.</p><a href="https://sketchfab.com/settings/password" target="_blank" rel="noopener">API-Token in Sketchfab öffnen</a><div class="bar"><input id="token" type="password" placeholder="Persönlicher API-Token" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="API-Token"><button class="primary" id="connect">Verbinden</button><button id="logout">Trennen</button></div><p id="auth" role="status">Nicht verbunden · Katalog trotzdem nutzbar.</p><details><summary>Alternative: offizielles OAuth-Login (App-Registrierung nötig)</summary><p>Client-ID für den registrierten Implicit-Grant und exakt diese HTTPS-Redirect-URI bei Sketchfab beantragen. Kein Client-Secret eingeben.</p><p id="redirect" class="muted"></p><div class="bar"><input id="client" type="text" placeholder="Registrierte Client-ID" aria-label="Client-ID"><button id="oauth">Bei Sketchfab anmelden</button></div><a href="https://sketchfab.com/developers/oauth" target="_blank" rel="noopener">OAuth-Dokumentation</a></details></section>
+<section><h2>02 · Schlosskatalog</h2><p class="muted">Suchnamen aus unserer bisherigen Recherche, noch nicht live geprüft. Wähle einen Kandidaten, um die aktuellen Originalmodelle und Lizenzen abzurufen.</p><div class="bar"><input id="filter" type="search" placeholder="Katalog filtern…" aria-label="Katalog filtern"><select id="room" aria-label="Raum"><option value="">Alle Räume</option></select></div><div class="bar"><button id="selectVisible">Sichtbare wählen (max. 10)</button><button id="resolve" class="primary">Auswahl automatisch zuordnen</button></div><div id="catalog"></div><details><summary>Bereits gesammelte Modelle anzeigen</summary><p class="muted">55 verifizierte Modell-IDs aus den 23 übermittelten Paketen; weitere Bestandsnamen stammen aus V1.1. Dateien selbst bleiben in deinen ZIPs.</p><div class="bar"><input id="ownedFilter" type="search" placeholder="Bestand durchsuchen" aria-label="Bestand durchsuchen"><button id="ownedExport">Bestand als JSON</button></div><label>Neue Modellpakete oder manifest.json importieren<input id="ownedImport" type="file" accept=".zip,.json" multiple></label><p id="ownedStatus" role="status"></p><div id="owned"></div></details></section>
+<section><h2>03 · Live-Suche</h2><form id="searchForm" class="bar"><input id="query" type="search" placeholder="Modellname oder Sketchfab-Modell-URL" required aria-label="Modellname oder URL"><button class="primary">Suchen</button></form><p class="muted">Nur als herunterladbar gemeldete Treffer. Automatische Übernahme und Downloads sind auf CC0 / CC BY beschränkt; andere Lizenzen bitte separat prüfen.</p><div class="auto-grid"><label>Suchbereich<select id="autoRoom"><option value="">Alle Räume</option></select></label><label>Stil<select id="autoEra"><option value="">Alle Stile</option></select></label><label>Geometrie (API-Flächen)<select id="faceLimit"><option value="0">Unbegrenzt</option><option value="50000">Bis 50.000</option><option value="150000">Bis 150.000</option><option value="250000">Bis 250.000</option><option value="500000">Bis 500.000</option></select></label><label>Lizenz<select id="licenseFilter"><option value="both">CC BY / CC0</option><option value="by">Nur CC BY</option><option value="zero">Nur CC0</option></select></label><label>Suchlauf<select id="autoCount"><option value="6">6 Begriffe</option><option value="12">12 Begriffe</option><option value="24">24 Begriffe</option></select></label></div><div class="bar"><label><input type="checkbox" id="hideOwned" checked> Bestand ausblenden</label><button id="autoStart" class="primary">Automatisch suchen</button><button id="autoStop" disabled>Suche stoppen</button><button id="autoAdd">Sichtbare Treffer zur Liste (max. 10)</button></div><p id="termInfo" class="muted"></p><p id="searchStatus" role="status"></p><div id="results"></div></section>
+<section><h2>04 · Downloadliste</h2><p class="muted">Die Liste bleibt lokal auf diesem Gerät gespeichert. Vor jedem Download werden Freigabe und Lizenz erneut geprüft. Ein ZIP-Paket enthält Modelle (GLB bevorzugt, sonst glTF-ZIP) und eine Urheberliste.</p><div id="queue"></div><div class="bar"><button id="batch" class="primary">Nächste 5 Modelle laden</button><button id="stop" disabled>Stopp</button><button id="export">Lizenzliste exportieren</button></div><progress id="progress" value="0" max="1"></progress><p id="batchStatus" role="status"></p><button id="save" class="primary" hidden>Fertiges ZIP speichern</button><div id="log" aria-live="polite"></div><p class="muted">iPhone-Schutz: maximal 120 MiB pro Downloadpaket, maximal fünf Modelle. Safari muss geöffnet bleiben. „ZIP speichern“ erst nach Abschluss antippen. Anschließend in Dateien prüfen.</p></section>
+<footer>Roissy Model Library · keine Verbindung zum Spielcode · <a href="https://sketchfab.com/developers/download-api" target="_blank" rel="noopener">Offizielle API</a> · <a href="https://sketchfab.com/developers/download-api/guidelines" target="_blank" rel="noopener">Lizenzhinweise</a></footer></main>
+<script id="seed" type="application/json">{
+  "candidates": [
+    {
+      "name": "Sofa by Modenese Interiors",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Gilded square side table by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Traditional marble top side table by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Round Coffee Table With Wooden Top",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Victorian side table",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Victorian Antique Wooden Table – Game Ready",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Fancy Victorian Fireplace",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Baroque classy sofa by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Round Tea Table",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Refined Venetian 3-Seater Sofa",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "White Victorian Armchair",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Baroque Wooden Figured Coffee Table",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Baroque Armchair With Armrest",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "Royal throne armchair by Modenese",
+      "room": "Prunksalon"
+    },
+    {
+      "name": "La Parisienne Four Poster Bed",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Victorian Style Bed",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Victorian dressing table",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Silver Edge Night Table by MODENESE",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Linear Elegance Chest Of Drawers by MODENESE",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Antique Dresser",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Antique Wooden Wardrobe",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Vintage bedside table",
+      "room": "Schlafzimmer"
+    },
+    {
+      "name": "Elegant Vintage Oak Office Desk",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique wooden bookcase - Game model",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique wooden desk with props",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Bookcase",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique Desk",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Vintage Books",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique old opened book",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique Book Small",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Antique Mantel Clock",
+      "room": "Bibliothek"
+    },
+    {
+      "name": "Harmony Upholstered Dining Chair",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Gorgeous Classic Chair",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "1977.182 Covered Tureen on Stand (Pot-à-oille)",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "2017.61 Dish with Ginkgo Leaves",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Antique Tea Pot 001",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "2010.2 Pair of Candelabra",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Renaissance Round Dining Table",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "5 doors sideboard",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Lacquered display cabinet by MODENESE",
+      "room": "Speisesaal"
+    },
+    {
+      "name": "Antique Wall Light",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Murano chandelier",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Crystal Cascade Chandelier",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Antique Table Glow",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "1920s Table Lamps Type A",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "1920s Table Lamps Type C",
+      "room": "Beleuchtung"
+    },
+    {
+      "name": "Fine Persian Heriz Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Persian Nain Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Old Persian Tudeshk Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Persian Mahal Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Antique Persian Mahal Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Persian Qashqai Rug",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Signed Persian Nain Square Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Tekeh Bukhara Carpet",
+      "room": "Teppiche"
+    },
+    {
+      "name": "Grand Piano",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "NMI Carolan harp",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "Vintage Gramophone",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "Old Gramophone",
+      "room": "Musikzimmer"
+    },
+    {
+      "name": "1986.85 Jar with Dragon Design",
+      "room": "Porzellan"
+    },
+    {
+      "name": "1963.514 Vase",
+      "room": "Porzellan"
+    },
+    {
+      "name": "1962.154 Jar with Lion-Head Handles",
+      "room": "Porzellan"
+    },
+    {
+      "name": "1986.69 Jar with Dragon and Clouds Design",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Royal Vase Stand",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Baroque Solid Wood Vase Stand",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Exquisite Vase Stand",
+      "room": "Porzellan"
+    },
+    {
+      "name": "12671 Vase Stand - Modenese Gastone",
+      "room": "Porzellan"
+    },
+    {
+      "name": "Bust of Augustus",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Julius Caesar marble bust",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "MARCUS AURELIUS - BRITISH MUSEUM",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Joseph Hume Marble Bust",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Golden Picture Frame",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Elegant Marble Sculpture",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "The eagle finder",
+      "room": "Galerie und Kunst"
+    },
+    {
+      "name": "Curtains 3D Model - Window Drapes",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Animated Curtains Low Poly",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Curtains",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Old Fashioned Clock - 4096px²",
+      "room": "Dekoration"
+    },
+    {
+      "name": "CLASSIC SOLID WOOD CONSOLE",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Luxury Gold Carved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Royal Victorian Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Exquisite Craved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Royal Carved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "Victorian Carved Mirror",
+      "room": "Dekoration"
+    },
+    {
+      "name": "3DDecember 2021 - Copper Pots and Pans",
+      "room": "Küche"
+    },
+    {
+      "name": "Vintage Kitchen",
+      "room": "Küche"
+    },
+    {
+      "name": "Assorted Old Pots",
+      "room": "Küche"
+    },
+    {
+      "name": "Cazo de cobre",
+      "room": "Küche"
+    },
+    {
+      "name": "Old Fireplace",
+      "room": "Küche"
+    },
+    {
+      "name": "Photorealistic Bathtub",
+      "room": "Bad"
+    },
+    {
+      "name": "Wash Basin Stand",
+      "room": "Bad"
+    },
+    {
+      "name": "Lavabo",
+      "room": "Bad"
+    },
+    {
+      "name": "Tritonen- und Najadenbrunnen",
+      "room": "Schlosspark"
+    },
+    {
+      "name": "Rossbändiger",
+      "room": "Schlosspark"
+    },
+    {
+      "name": "Simple Marble Fountain",
+      "room": "Schlosspark"
+    },
+    {
+      "name": "Fontana del Mascherone di Santa Sabina (Rome)",
+      "room": "Schlosspark"
+    }
+  ],
+  "owned": [
+    "Rococo Cream Sofa by Modenese",
+    "Timeless Round Side Table by Modenese",
+    "Marble Bust 01",
+    "Fancy Picture Frame 01",
+    "Fancy Picture Frame 02",
+    "Orgue de la Chapelle Royale",
+    "Vase mit Chinoiseriedekor Meissen",
+    "Simplicity Dormeuse by Modenese",
+    "Antique Wardrobe Free",
+    "Hand Carved Side Table by Modenese",
+    "Classic Wooden Round Table",
+    "Luxury Entrance Panel",
+    "Baroque Gold Sofa by Modenese",
+    "Classic Solid Wood Marble-Top Console",
+    "Exquisite Rectangular Mirror",
+    "Grand Rococo Armchair by Modenese",
+    "Antique Bronze & Crystal Chandelier",
+    "2020.421 Garniture Set One Clock and 2 Vases",
+    "Venetian Gold Armchair by Modenese",
+    "Flower Bouquet",
+    "Fine Persian Esfahan Carpet",
+    "Baroque upholstered armchair by Modenese"
+  ]
+}</script><script id="inventorySeed" type="application/json">[{"uid": "88abda2c37a6432da6b21e5672850f1d", "name": "Sofa by Modenese Interiors", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/88abda2c37a6432da6b21e5672850f1d", "room": "Prunksalon", "downloadable": true, "triangles": 2228736, "status": "bereit", "filename": "Prunksalon/Sofa_by_Modenese_Interiors_88abda2c.glb", "textureCount": 0, "materialCount": 3, "bytes": 76561340, "packages": ["ROISSY-MODELLE-2026-11-25T13-30-11-926Z(1).zip"]}, {"uid": "d02e15e7b5654b99ad522de4a20d7d9c", "name": "Gilded square side table by Modenese", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/d02e15e7b5654b99ad522de4a20d7d9c", "room": "Prunksalon", "downloadable": true, "triangles": 1375448, "status": "bereit", "filename": "Prunksalon/Gilded_square_side_table_by_Modenese_d02e15e7.glb", "textureCount": 0, "materialCount": 2, "bytes": 42391808, "packages": ["ROISSY-MODELLE-2026-11-25T13-30-11-926Z(1).zip"]}, {"uid": "12e059dd5bf74029a916147e3331e72d", "name": "Victorian side table", "author": "Abdullah Mohammed", "username": "Abdullah_Mohammed", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/12e059dd5bf74029a916147e3331e72d", "room": "Prunksalon", "downloadable": true, "triangles": 17470, "status": "bereit", "filename": "Prunksalon/Victorian_side_table_12e059dd.glb", "textureCount": 6, "materialCount": 2, "bytes": 3769656, "packages": ["ROISSY-MODELLE-2026-11-25T13-30-11-926Z(1).zip"]}, {"uid": "5e418a4b2ed0411fb11fc3e4fed7f13f", "name": "Traditional marble top side table by Modenese", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/5e418a4b2ed0411fb11fc3e4fed7f13f", "room": "Prunksalon", "downloadable": true, "triangles": 499016, "status": "bereit", "filename": "Prunksalon/Traditional_marble_top_side_table_by_Modenese_5e418a4b.glb", "textureCount": 0, "materialCount": 1, "bytes": 14460604, "packages": ["ROISSY-MODELLE-2026-11-25T13-36-03-370Z(1).zip", "ROISSY-MODELLE-2026-11-25T13-51-06-382Z(3).zip"]}, {"uid": "36d64a7dfbf0436db74110818021479c", "name": "Round Coffee Table With Wooden Top", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/36d64a7dfbf0436db74110818021479c", "room": "Prunksalon", "downloadable": true, "triangles": 282376, "status": "bereit", "filename": "Prunksalon/Round_Coffee_Table_With_Wooden_Top_36d64a7d.glb", "textureCount": 0, "materialCount": 1, "bytes": 8729192, "packages": ["ROISSY-MODELLE-2026-11-25T13-36-03-370Z(1).zip", "ROISSY-MODELLE-2026-11-25T13-51-06-382Z(3).zip"]}, {"uid": "dd35139802d74846b55f1af0c0f63d84", "name": "Victorian Antique Wooden Table – Game Ready", "author": "Alex Krush", "username": "Alex_Krush", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/dd35139802d74846b55f1af0c0f63d84", "room": "Prunksalon", "downloadable": true, "triangles": 8736, "status": "bereit", "filename": "Prunksalon/Victorian_Antique_Wooden_Table_Game_Ready_dd351398.glb", "textureCount": 3, "materialCount": 1, "bytes": 2520736, "packages": ["ROISSY-MODELLE-2026-11-25T13-36-03-370Z(1).zip", "ROISSY-MODELLE-2026-11-25T13-51-06-382Z(3).zip"]}, {"uid": "4aea1677acdb44e588f6d6ea6065731a", "name": "Fancy Victorian Fireplace", "author": "GameDevMoot", "username": "GameDevMoot", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/4aea1677acdb44e588f6d6ea6065731a", "room": "Prunksalon", "downloadable": true, "triangles": 343044, "status": "bereit", "filename": "Prunksalon/Fancy_Victorian_Fireplace_4aea1677.glb", "textureCount": 0, "materialCount": 3, "bytes": 14788376, "packages": ["ROISSY-MODELLE-2026-11-25T13-36-03-370Z(1).zip", "ROISSY-MODELLE-2026-11-25T13-51-06-382Z(3).zip"]}, {"uid": "479ad78f91ff40229109ca35c09bc20d", "name": "Baroque classy sofa by Modenese", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/479ad78f91ff40229109ca35c09bc20d", "room": "Prunksalon", "downloadable": true, "triangles": 2079875, "status": "bereit", "filename": "Prunksalon/Baroque_classy_sofa_by_Modenese_479ad78f.glb", "textureCount": 0, "materialCount": 2, "bytes": 64628732, "packages": ["ROISSY-MODELLE-2026-11-25T13-36-03-370Z(1).zip", "ROISSY-MODELLE-2026-11-25T13-51-06-382Z(3).zip"]}, {"uid": "936bc874f0ea4a7f9962764ecdff3c55", "name": "Refined Venetian 3-Seater Sofa", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/936bc874f0ea4a7f9962764ecdff3c55", "room": "Prunksalon", "downloadable": true, "triangles": 1495328, "status": "bereit", "filename": "Prunksalon/Refined_Venetian_3-Seater_Sofa_936bc874.glb", "textureCount": 0, "materialCount": 1, "bytes": 36964816, "packages": ["ROISSY-MODELLE-2026-11-25T13-54-11-579Z 2.zip", "ROISSY-MODELLE-2026-11-25T13-54-11-579Z(2).zip"]}, {"uid": "f1f015de513c4ad68a00e3e0999c9182", "name": "Victorian Style Bed", "author": "RJDami", "username": "rajifuad80", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/f1f015de513c4ad68a00e3e0999c9182", "room": "Schlafzimmer", "downloadable": true, "triangles": 314224, "status": "bereit", "filename": "Schlafzimmer/Victorian_Style_Bed_f1f015de.glb", "textureCount": 14, "materialCount": 9, "bytes": 39243296, "packages": ["ROISSY-MODELLE-2026-11-25T13-58-27-298Z(1).zip"]}, {"uid": "3322a3f9eea5453f88bc54fbf507014f", "name": "Silver Edge Night Table by MODENESE", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/3322a3f9eea5453f88bc54fbf507014f", "room": "Schlafzimmer", "downloadable": true, "triangles": 2506, "status": "bereit", "filename": "Schlafzimmer/Silver_Edge_Night_Table_by_MODENESE_3322a3f9.glb", "textureCount": 0, "materialCount": 3, "bytes": 117584, "packages": ["ROISSY-MODELLE-2026-11-25T13-58-27-298Z(1).zip"]}, {"uid": "8849c9f430f94fe1ae7ca375cdc7086f", "name": "Linear Elegance Chest Of Drawers by MODENESE", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/8849c9f430f94fe1ae7ca375cdc7086f", "room": "Schlafzimmer", "downloadable": true, "triangles": 388134, "status": "bereit", "filename": "Schlafzimmer/Linear_Elegance_Chest_Of_Drawers_by_MODENESE_8849c9f4.glb", "textureCount": 0, "materialCount": 3, "bytes": 11691748, "packages": ["ROISSY-MODELLE-2026-11-25T13-58-27-298Z(1).zip"]}, {"uid": "a3c221e5504d40a8ba019f8f1bf5ab0e", "name": "Antique Wooden Wardrobe", "author": "Kuutti Siitonen", "username": "kuuttisiitonen", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/a3c221e5504d40a8ba019f8f1bf5ab0e", "room": "Schlafzimmer", "downloadable": true, "triangles": 2432, "status": "bereit", "filename": "Schlafzimmer/Antique_Wooden_Wardrobe_a3c221e5.glb", "textureCount": 3, "materialCount": 1, "bytes": 2199920, "packages": ["ROISSY-MODELLE-2026-11-25T13-58-27-298Z(1).zip"]}, {"uid": "d9538164a5af41a28da360532149e2c1", "name": "Vintage bedside table", "author": "Кіт Васько", "username": "kit_vasko", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/d9538164a5af41a28da360532149e2c1", "room": "Schlafzimmer", "downloadable": true, "triangles": 30866, "status": "bereit", "filename": "Schlafzimmer/Vintage_bedside_table_d9538164.glb", "textureCount": 1, "materialCount": 3, "bytes": 2841080, "packages": ["ROISSY-MODELLE-2026-11-25T13-58-27-298Z(1).zip"]}, {"uid": "fda98900c0744a888872b5056d2bafbb", "name": "Elegant Vintage Oak Office Desk", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/fda98900c0744a888872b5056d2bafbb", "room": "Bibliothek", "downloadable": true, "triangles": 165274, "status": "bereit", "filename": "Bibliothek/Elegant_Vintage_Oak_Office_Desk_fda98900.glb", "textureCount": 0, "materialCount": 9, "bytes": 5475624, "packages": ["ROISSY-MODELLE-2026-11-25T14-19-34-831Z.zip"]}, {"uid": "75aa9519195647d99cf1e2d4863dbe87", "name": "Antique wooden bookcase - Game model", "author": "Lorenzo Drago", "username": "LorenzoDrago", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/75aa9519195647d99cf1e2d4863dbe87", "room": "Bibliothek", "downloadable": true, "triangles": 2962, "status": "bereit", "filename": "Bibliothek/Antique_wooden_bookcase_-_Game_model_75aa9519.glb", "textureCount": 6, "materialCount": 2, "bytes": 5570560, "packages": ["ROISSY-MODELLE-2026-11-25T14-19-34-831Z.zip"]}, {"uid": "2fc707e68e2d490cbb900fb212e04bc5", "name": "Antique old opened book", "author": "take_model", "username": "take_model", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/2fc707e68e2d490cbb900fb212e04bc5", "room": "Bibliothek", "downloadable": true, "triangles": 422, "status": "bereit", "filename": "Bibliothek/Antique_old_opened_book_2fc707e6.glb", "textureCount": 1, "materialCount": 2, "bytes": 1054156, "packages": ["ROISSY-MODELLE-2026-11-25T14-19-34-831Z.zip"]}, {"uid": "5e4c32a4739b4f1d903fe9bc6d6f7e27", "name": "Antique Mantel Clock", "author": "Matthew Collings", "username": "mtcollings", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/5e4c32a4739b4f1d903fe9bc6d6f7e27", "room": "Bibliothek", "downloadable": true, "triangles": 6026, "status": "bereit", "filename": "Bibliothek/Antique_Mantel_Clock_5e4c32a4.glb", "textureCount": 3, "materialCount": 1, "bytes": 3676000, "packages": ["ROISSY-MODELLE-2026-11-25T14-19-34-831Z.zip"]}, {"uid": "48a8b13bb78b4a6b880cbcd418cdb409", "name": "Harmony Upholstered Dining Chair", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/48a8b13bb78b4a6b880cbcd418cdb409", "room": "Speisesaal", "downloadable": true, "triangles": 1092394, "status": "bereit", "filename": "Speisesaal/Harmony_Upholstered_Dining_Chair_48a8b13b.glb", "textureCount": 0, "materialCount": 2, "bytes": 35822796, "packages": ["ROISSY-MODELLE-2026-11-25T14-22-18-828Z.zip"]}, {"uid": "80038d7a7a5d459595deefa20a3099f5", "name": "Gorgeous Classic Chair", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/80038d7a7a5d459595deefa20a3099f5", "room": "Speisesaal", "downloadable": true, "triangles": 475964, "status": "bereit", "filename": "Speisesaal/Gorgeous_Classic_Chair_80038d7a.glb", "textureCount": 0, "materialCount": 3, "bytes": 21624224, "packages": ["ROISSY-MODELLE-2026-11-25T14-22-18-828Z.zip"]}, {"uid": "6951cb5900894cab9107aa42eb53d2ca", "name": "Antique Tea Pot 001", "author": "ShortyPlaysPC", "username": "ShortyPlaysPC", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/6951cb5900894cab9107aa42eb53d2ca", "room": "Speisesaal", "downloadable": true, "triangles": 24638, "status": "bereit", "filename": "Speisesaal/Antique_Tea_Pot_001_6951cb59.glb", "textureCount": 3, "materialCount": 1, "bytes": 3638356, "packages": ["ROISSY-MODELLE-2026-11-25T14-22-18-828Z.zip"]}, {"uid": "a3b0808dec9d45b78191040e70329ec2", "name": "Renaissance Round Dining Table", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/a3b0808dec9d45b78191040e70329ec2", "room": "Speisesaal", "downloadable": true, "triangles": 717033, "status": "bereit", "filename": "Speisesaal/Renaissance_Round_Dining_Table_a3b0808d.glb", "textureCount": 0, "materialCount": 1, "bytes": 53978184, "packages": ["ROISSY-MODELLE-2026-11-25T14-22-18-828Z.zip"]}, {"uid": "be4f66276c404345a82e25e2fffb28e8", "name": "5 doors sideboard", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/be4f66276c404345a82e25e2fffb28e8", "room": "Speisesaal", "downloadable": true, "triangles": 1080828, "status": "bereit", "filename": "Speisesaal/5_doors_sideboard_be4f6627.glb", "textureCount": 0, "materialCount": 2, "bytes": 33120200, "packages": ["ROISSY-MODELLE-2026-11-25T14-22-57-688Z.zip"]}, {"uid": "c854909572c14f4b964285fec87b0814", "name": "Lacquered display cabinet by MODENESE", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/c854909572c14f4b964285fec87b0814", "room": "Speisesaal", "downloadable": true, "triangles": 458712, "status": "bereit", "filename": "Speisesaal/Lacquered_display_cabinet_by_MODENESE_c8549095.glb", "textureCount": 0, "materialCount": 6, "bytes": 14057336, "packages": ["ROISSY-MODELLE-2026-11-25T14-22-57-688Z.zip"]}, {"uid": "ba2bc42641f34e07aeb36a5c99f4e654", "name": "Antique Wall Light", "author": "R-LAB", "username": "rakshaan", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/ba2bc42641f34e07aeb36a5c99f4e654", "room": "Beleuchtung", "downloadable": true, "triangles": 19031, "status": "bereit", "filename": "Beleuchtung/Antique_Wall_Light_ba2bc426.glb", "textureCount": 4, "materialCount": 1, "bytes": 3534888, "packages": ["ROISSY-MODELLE-2026-11-25T14-24-27-902Z.zip"]}, {"uid": "16aca047b22746658508a1983d3262c5", "name": "Murano chandelier", "author": "A-in Architecture", "username": "ainarchi", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/16aca047b22746658508a1983d3262c5", "room": "Beleuchtung", "downloadable": true, "triangles": 50932, "status": "bereit", "filename": "Beleuchtung/Murano_chandelier_16aca047.glb", "textureCount": 0, "materialCount": 8, "bytes": 1306728, "packages": ["ROISSY-MODELLE-2026-11-25T14-24-27-902Z.zip"]}, {"uid": "01fa0ebf32a346118262f7b85f3ecf00", "name": "Crystal Cascade Chandelier", "author": "arch.dkquids", "username": "arch.dkquids", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/01fa0ebf32a346118262f7b85f3ecf00", "room": "Beleuchtung", "downloadable": true, "triangles": 793078, "status": "bereit", "filename": "Beleuchtung/Crystal_Cascade_Chandelier_01fa0ebf.glb", "textureCount": 0, "materialCount": 1, "bytes": 22060900, "packages": ["ROISSY-MODELLE-2026-11-25T14-24-27-902Z.zip"]}, {"uid": "23201cfb629644f5a93dc9782acc8fc4", "name": "Antique Table Glow", "author": "Deepak_Sharma", "username": "Deepak_Sharma", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/23201cfb629644f5a93dc9782acc8fc4", "room": "Beleuchtung", "downloadable": true, "triangles": 14998, "status": "bereit", "filename": "Beleuchtung/Antique_Table_Glow_23201cfb.glb", "textureCount": 3, "materialCount": 1, "bytes": 3360344, "packages": ["ROISSY-MODELLE-2026-11-25T14-24-27-902Z.zip"]}, {"uid": "fb7475ef551c46f9b4b2b28d96d31dfc", "name": "1920s Table Lamps Type A", "author": "Mad_Lobster_Workshop", "username": "Mad_Lobster_Workshop", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/fb7475ef551c46f9b4b2b28d96d31dfc", "room": "Beleuchtung", "downloadable": true, "triangles": 66992, "status": "bereit", "filename": "Beleuchtung/1920s_Table_Lamps_Type_A_fb7475ef.glb", "textureCount": 9, "materialCount": 3, "bytes": 16194168, "packages": ["ROISSY-MODELLE-2026-11-25T14-24-27-902Z.zip"]}, {"uid": "a2e64573fef24feea1a3747f1a61503b", "name": "1920s Table Lamps Type C", "author": "Mad_Lobster_Workshop", "username": "Mad_Lobster_Workshop", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/a2e64573fef24feea1a3747f1a61503b", "room": "Beleuchtung", "downloadable": true, "triangles": 40214, "status": "bereit", "filename": "Beleuchtung/1920s_Table_Lamps_Type_C_a2e64573.glb", "textureCount": 6, "materialCount": 2, "bytes": 10224116, "packages": ["ROISSY-MODELLE-2026-11-25T14-25-40-277Z.zip"]}, {"uid": "e198f1099ac34274ae2c867226adde79", "name": "Fine Persian Heriz Carpet", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/e198f1099ac34274ae2c867226adde79", "room": "Teppiche", "downloadable": true, "triangles": 628072, "status": "bereit", "filename": "Teppiche/Fine_Persian_Heriz_Carpet_e198f109.glb", "textureCount": 1, "materialCount": 2, "bytes": 19694104, "packages": ["ROISSY-MODELLE-2026-11-25T14-27-31-161Z.zip"]}, {"uid": "dc98944361654db191422c91e685371a", "name": "Persian Nain Carpet", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/dc98944361654db191422c91e685371a", "room": "Teppiche", "downloadable": true, "triangles": 628216, "status": "bereit", "filename": "Teppiche/Persian_Nain_Carpet_dc989443.glb", "textureCount": 1, "materialCount": 2, "bytes": 18876288, "packages": ["ROISSY-MODELLE-2026-11-25T14-27-31-161Z.zip"]}, {"uid": "ad1d6dc2f6dd4fb5982f64b0b48e4cdf", "name": "Old Persian Tudeshk Carpet", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/ad1d6dc2f6dd4fb5982f64b0b48e4cdf", "room": "Teppiche", "downloadable": true, "triangles": 615255, "status": "bereit", "filename": "Teppiche/Old_Persian_Tudeshk_Carpet_ad1d6dc2.glb", "textureCount": 1, "materialCount": 2, "bytes": 18606932, "packages": ["ROISSY-MODELLE-2026-11-25T14-27-31-161Z.zip"]}, {"uid": "fb72ff31af654d03b01d983a34226e05", "name": "Persian Mahal Carpet", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/fb72ff31af654d03b01d983a34226e05", "room": "Teppiche", "downloadable": true, "triangles": 610928, "status": "bereit", "filename": "Teppiche/Persian_Mahal_Carpet_fb72ff31.glb", "textureCount": 1, "materialCount": 2, "bytes": 19154488, "packages": ["ROISSY-MODELLE-2026-11-25T14-27-31-161Z.zip"]}, {"uid": "6ff49b871f784ae293d40eff0c52e0f4", "name": "Antique Persian Mahal Carpet", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/6ff49b871f784ae293d40eff0c52e0f4", "room": "Teppiche", "downloadable": true, "triangles": 629394, "status": "bereit", "filename": "Teppiche/Antique_Persian_Mahal_Carpet_6ff49b87.glb", "textureCount": 1, "materialCount": 2, "bytes": 18747236, "packages": ["ROISSY-MODELLE-2026-11-25T14-27-31-161Z.zip"]}, {"uid": "fa968bf5d57a4265bedb233293870dc2", "name": "Persian Qashqai Rug", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/fa968bf5d57a4265bedb233293870dc2", "room": "Teppiche", "downloadable": true, "triangles": 2636, "status": "bereit", "filename": "Teppiche/Persian_Qashqai_Rug_fa968bf5.glb", "textureCount": 1, "materialCount": 1, "bytes": 1069352, "packages": ["ROISSY-MODELLE-2026-11-25T14-33-14-976Z.zip"]}, {"uid": "ef1d1b09eee740b6914aaf67cfd0d327", "name": "Tekeh Bukhara Carpet", "author": "mfb64", "username": "mfb64", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/ef1d1b09eee740b6914aaf67cfd0d327", "room": "Teppiche", "downloadable": true, "triangles": 576018, "status": "bereit", "filename": "Teppiche/Tekeh_Bukhara_Carpet_ef1d1b09.glb", "textureCount": 1, "materialCount": 2, "bytes": 18419116, "packages": ["ROISSY-MODELLE-2026-11-25T14-34-05-043Z.zip"]}, {"uid": "a72c93fcec284bb5922f41f8097553ea", "name": "Royal Vase Stand", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/a72c93fcec284bb5922f41f8097553ea", "room": "Porzellan", "downloadable": true, "triangles": 352616, "status": "bereit", "filename": "Porzellan/Royal_Vase_Stand_a72c93fc.glb", "textureCount": 0, "materialCount": 4, "bytes": 14776584, "packages": ["ROISSY-MODELLE-2026-11-25T14-36-51-158Z.zip"]}, {"uid": "e28573f139fc473a9710c03eac885596", "name": "Baroque Solid Wood Vase Stand", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/e28573f139fc473a9710c03eac885596", "room": "Porzellan", "downloadable": true, "triangles": 922520, "status": "bereit", "filename": "Porzellan/Baroque_Solid_Wood_Vase_Stand_e28573f1.glb", "textureCount": 0, "materialCount": 4, "bytes": 31662268, "packages": ["ROISSY-MODELLE-2026-11-25T14-36-51-158Z.zip"]}, {"uid": "1d142f6b726f45fab882b6ca74550698", "name": "Exquisite Vase Stand", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/1d142f6b726f45fab882b6ca74550698", "room": "Porzellan", "downloadable": true, "triangles": 51692, "status": "bereit", "filename": "Porzellan/Exquisite_Vase_Stand_1d142f6b.glb", "textureCount": 0, "materialCount": 1, "bytes": 2474696, "packages": ["ROISSY-MODELLE-2026-11-25T14-36-51-158Z.zip"]}, {"uid": "bc5c9170f3a742459039655aa6751553", "name": "12671 Vase Stand - Modenese Gastone", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/bc5c9170f3a742459039655aa6751553", "room": "Porzellan", "downloadable": true, "triangles": 565262, "status": "bereit", "filename": "Porzellan/12671_Vase_Stand_-_Modenese_Gastone_bc5c9170.glb", "textureCount": 0, "materialCount": 1, "bytes": 19368672, "packages": ["ROISSY-MODELLE-2026-11-25T14-37-52-634Z.zip"]}, {"uid": "91abbd294de84c5d97a584c1e99203b8", "name": "Golden Picture Frame", "author": "nicode", "username": "nicode", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/91abbd294de84c5d97a584c1e99203b8", "room": "Galerie und Kunst", "downloadable": true, "triangles": 389, "status": "bereit", "filename": "Galerie_und_Kunst/Golden_Picture_Frame_91abbd29.glb", "textureCount": 2, "materialCount": 1, "bytes": 561324, "packages": ["ROISSY-MODELLE-2026-11-25T14-39-30-182Z.zip"]}, {"uid": "d674b7ead634450992cf6665ff9e963a", "name": "Elegant Marble Sculpture", "author": "ItsKrish7", "username": "ItsKrish7", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/d674b7ead634450992cf6665ff9e963a", "room": "Galerie und Kunst", "downloadable": true, "triangles": 626207, "status": "bereit", "filename": "Galerie_und_Kunst/Elegant_Marble_Sculpture_d674b7ea.glb", "textureCount": 3, "materialCount": 1, "bytes": 38080904, "packages": ["ROISSY-MODELLE-2026-11-25T14-39-30-182Z.zip"]}, {"uid": "9056923c75684d9285e94f110d2c8a88", "name": "Curtains 3D Model - Window Drapes", "author": "Tesnime Ben Salah", "username": "tesnimebensalah", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/9056923c75684d9285e94f110d2c8a88", "room": "Dekoration", "downloadable": true, "triangles": 16396, "status": "bereit", "filename": "Dekoration/Curtains_3D_Model_-_Window_Drapes_9056923c.glb", "textureCount": 1, "materialCount": 3, "bytes": 577404, "packages": ["ROISSY-MODELLE-2026-11-25T14-44-20-286Z.zip"]}, {"uid": "322775e936184a75a2cd7d3ef0a84184", "name": "Old Fashioned Clock - 4096px²", "author": "Mark Peters", "username": "mark-peters", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/322775e936184a75a2cd7d3ef0a84184", "room": "Dekoration", "downloadable": true, "triangles": 75264, "status": "bereit", "filename": "Dekoration/Old_Fashioned_Clock_-_4096px2_322775e9.glb", "textureCount": 3, "materialCount": 1, "bytes": 5848628, "packages": ["ROISSY-MODELLE-2026-11-25T14-44-20-286Z.zip"]}, {"uid": "c6b9ee2a3f2e404cb4a95e2d0b3ca1e5", "name": "CLASSIC SOLID WOOD CONSOLE", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/c6b9ee2a3f2e404cb4a95e2d0b3ca1e5", "room": "Dekoration", "downloadable": true, "triangles": 437439, "status": "bereit", "filename": "Dekoration/CLASSIC_SOLID_WOOD_CONSOLE_c6b9ee2a.glb", "textureCount": 0, "materialCount": 1, "bytes": 19430096, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-12-125Z(1).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z(2).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z.zip"]}, {"uid": "6522fc0b5b304937820b0612284e0c39", "name": "Luxury Gold Carved Mirror", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/6522fc0b5b304937820b0612284e0c39", "room": "Dekoration", "downloadable": true, "triangles": 10822, "status": "bereit", "filename": "Dekoration/Luxury_Gold_Carved_Mirror_6522fc0b.glb", "textureCount": 0, "materialCount": 2, "bytes": 324608, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-12-125Z(1).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z(2).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z.zip"]}, {"uid": "1e219af75ab34dfc9e47738de920205c", "name": "Royal Victorian Mirror", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/1e219af75ab34dfc9e47738de920205c", "room": "Dekoration", "downloadable": true, "triangles": 46484, "status": "bereit", "filename": "Dekoration/Royal_Victorian_Mirror_1e219af7.glb", "textureCount": 0, "materialCount": 2, "bytes": 2175916, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-12-125Z(1).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z(2).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z.zip"]}, {"uid": "f986b9de6c4f427eb884ff86d15e4316", "name": "Exquisite Craved Mirror", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/f986b9de6c4f427eb884ff86d15e4316", "room": "Dekoration", "downloadable": true, "triangles": 85510, "status": "bereit", "filename": "Dekoration/Exquisite_Craved_Mirror_f986b9de.glb", "textureCount": 0, "materialCount": 3, "bytes": 2866112, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-12-125Z(1).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z(2).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z.zip"]}, {"uid": "53c6d861a42e47a29f183808ab452df2", "name": "Royal Carved Mirror", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/53c6d861a42e47a29f183808ab452df2", "room": "Dekoration", "downloadable": true, "triangles": 36306, "status": "bereit", "filename": "Dekoration/Royal_Carved_Mirror_53c6d861.glb", "textureCount": 0, "materialCount": 2, "bytes": 1632684, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-12-125Z(1).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z(2).zip", "ROISSY-MODELLE-2026-11-25T14-59-12-125Z.zip"]}, {"uid": "7200505cf58348028eda0605623c6b34", "name": "Victorian Carved Mirror", "author": "Modenese Gastone Interiors", "username": "modeneseinteriors", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/7200505cf58348028eda0605623c6b34", "room": "Dekoration", "downloadable": true, "triangles": 37104, "status": "bereit", "filename": "Dekoration/Victorian_Carved_Mirror_7200505c.glb", "textureCount": 0, "materialCount": 2, "bytes": 1623500, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-36-957Z.zip"]}, {"uid": "ba60ba7d0a4a4b6899021741f450395b", "name": "Photorealistic Bathtub", "author": "Igrium", "username": "Sam54123", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/ba60ba7d0a4a4b6899021741f450395b", "room": "Bad", "downloadable": true, "triangles": 19694, "status": "bereit", "filename": "Bad/Photorealistic_Bathtub_ba60ba7d.glb", "textureCount": 3, "materialCount": 1, "bytes": 4031288, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-36-957Z.zip"]}, {"uid": "b02727808f1f46468e071edfd291060e", "name": "Wash Basin Stand", "author": "Ren Viro Store", "username": "renviros", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/b02727808f1f46468e071edfd291060e", "room": "Bad", "downloadable": true, "triangles": 5764, "status": "bereit", "filename": "Bad/Wash_Basin_Stand_b0272780.glb", "textureCount": 3, "materialCount": 1, "bytes": 1680968, "packages": ["ROISSY-MODELLE-2026-11-25T14-59-36-957Z.zip"]}, {"uid": "f52bbec7dca240c0adb6556638ec9ba2", "name": "Simple Marble Fountain", "author": "Bhargav Limje", "username": "bhargavlimje", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/f52bbec7dca240c0adb6556638ec9ba2", "room": "Schlosspark", "downloadable": true, "triangles": 70880, "status": "bereit", "filename": "Schlosspark/Simple_Marble_Fountain_f52bbec7.glb", "textureCount": 3, "materialCount": 5, "bytes": 5873048, "packages": ["ROISSY-MODELLE-2026-11-25T15-00-31-773Z.zip"]}, {"uid": "f664b2fd61514729be3d1dc9afd94fdb", "name": "Fontana del Mascherone di Santa Sabina (Rome)", "author": "jeremy@avrod.org", "username": "Jeremy.Christopher", "license": {"name": "CC Attribution", "slug": "by", "url": "https://creativecommons.org/licenses/by/4.0/", "uri": "https://api.sketchfab.com/v3/licenses/322a749bcfa841b29dff1e8a1bb74b0b"}, "url": "https://sketchfab.com/3d-models/f664b2fd61514729be3d1dc9afd94fdb", "room": "Schlosspark", "downloadable": true, "triangles": 80693, "status": "bereit", "filename": "Schlosspark/Fontana_del_Mascherone_di_Santa_Sabina_Rome_f664b2fd.glb", "textureCount": 4, "materialCount": 4, "bytes": 4886212, "packages": ["ROISSY-MODELLE-2026-11-25T15-00-31-773Z.zip"]}]</script><script>
+'use strict';const $=id=>document.getElementById(id), seed=JSON.parse($('seed').textContent), API='https://api.sketchfab.com/v3', LIMIT=120*1024*1024;let auth=null, busy=false, cancelled=false, ready=null, picked=new Set(), queue=[];try{queue=JSON.parse(localStorage.getItem('roissy.queue.v1')||'[]').filter(m=>/^[a-f0-9]{32}$/i.test(m.uid));}catch{};const sleep=ms=>new Promise(r=>setTimeout(r,ms));function node(tag,text,cls){let e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}function button(label,fn,cls){let e=node('button',label,cls);e.onclick=fn;return e}function link(label,url){let a=node('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}function log(t){$('log').prepend(node('div',t))}function saveQueue(){try{localStorage.setItem('roissy.queue.v1',JSON.stringify(queue))}catch{}renderQueue()}function norm(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'')}function license(m){let l=m.license||{};if(typeof l==='string')l={label:l};let name=l.label||l.fullName||l.name||l.slug||'Unbekannt',slug=String(l.slug||''),url=String(l.url||'').replace(/^http:\/\/creativecommons\.org/,'https://creativecommons.org'),uri=String(l.uri||'');let out={name,slug,url,uri};let kind=licenseKind(out);if(kind&&!out.url)out.url=kind==='by'?'https://creativecommons.org/licenses/by/4.0/':'https://creativecommons.org/publicdomain/zero/1.0/';return out}function licenseKind(l){let name=String(l.name||'').trim().toLowerCase(),slug=String(l.slug||'').trim().toLowerCase(),url=String(l.url||''),uri=String(l.uri||'');let by=/^(?:cc[-_ ]?)?by(?:[-_ ]?\d\.\d)?$/i,zero=/^(?:cc[-_ ]?0|zero)(?:[-_ ]?1\.0)?$/i;let labelBy=/^(?:cc attribution|creative commons attribution|cc[- ]?by(?: 4\.0)?)$/i,labelZero=/^(?:cc0(?: 1\.0)?|cc zero|creative commons zero|public domain(?: dedication)?)$/i;let urlBy=/^https?:\/\/creativecommons\.org\/licenses\/by\/[234]\.0\/?$/i,urlZero=/^https?:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/?$/i;let knownBy=/^https:\/\/api\.sketchfab\.com\/v3\/licenses\/322a749bcfa841b29dff1e8a1bb74b0b\/?$/i;let evidence=[];if(slug)evidence.push(by.test(slug)?'by':zero.test(slug)?'zero':'blocked');if(url)evidence.push(urlBy.test(url)?'by':urlZero.test(url)?'zero':'blocked');if(name&&name!=='unbekannt'){if(labelBy.test(name)||by.test(name))evidence.push('by');else if(labelZero.test(name)||zero.test(name))evidence.push('zero');else evidence.push('blocked')}if(knownBy.test(uri))evidence.push('by');return evidence.length&&evidence.every(x=>x===evidence[0])&&evidence[0]!=='blocked'?evidence[0]:null}function allowed(l){return !!licenseKind(l)}function source(m){return 'https://sketchfab.com/3d-models/'+m.uid}function meta(m,room='Sonstige'){return {uid:m.uid,name:m.name||m.uid,author:m.user?.displayName||m.user?.username||'Unbekannt',username:m.user?.username||'',license:license(m),url:source(m),room,downloadable:m.isDownloadable===true&&m.isProtected!==true,triangles:m.faceCount??null,status:'offen'}}
+async function api(path, useAuth=false){const url=API+path;let headers={};if(useAuth){if(!auth)throw Error('Bitte zuerst Sketchfab verbinden.');headers.Authorization=auth.type+' '+auth.value}let r=await fetch(url,{headers,mode:'cors',cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok){let e=Error('Sketchfab HTTP '+r.status+(r.status===429?' · Rate-Limit: später erneut versuchen.':r.status===401||r.status===403?' · Anmeldung/Berechtigung prüfen.':''));e.status=r.status;throw e}return r.json()}
+async function connect(a){auth=a;$('auth').textContent='Verbindung wird geprüft…';try{let m=await api('/me',true);$('auth').textContent='Verbunden: '+(m.displayName||m.username||'Sketchfab');$('auth').className='ok'}catch(e){auth=null;$('auth').textContent=e.message+' (ggf. Browser/CORS prüfen)';$('auth').className='warn'}}$('connect').onclick=()=>{let v=$('token').value.trim();$('token').value='';if(v)connect({type:'Token',value:v});else $('auth').textContent='Bitte persönlichen API-Token eingeben.'};$('logout').onclick=()=>{auth=null;cancelled=true;$('token').value='';$('auth').textContent='Getrennt.';$('auth').className=''};const redirect=location.origin+location.pathname;$('redirect').textContent=redirect;$('oauth').onclick=()=>{let c=$('client').value.trim();if(location.protocol!=='https:'||!c){$('auth').textContent='HTTPS und registrierte Client-ID erforderlich.';return}let state=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('roissy.oauth.state',state);location.href='https://sketchfab.com/oauth2/authorize/?'+new URLSearchParams({response_type:'token',client_id:c,redirect_uri:redirect,state})};if(location.hash.includes('access_token')||location.hash.includes('error=')){let p=new URLSearchParams(location.hash.slice(1)),expected=sessionStorage.getItem('roissy.oauth.state');sessionStorage.removeItem('roissy.oauth.state');history.replaceState(null,'',location.pathname+location.search);if(expected&&p.get('state')===expected&&p.get('access_token'))connect({type:'Bearer',value:p.get('access_token')});else $('auth').textContent='OAuth-Anmeldung fehlgeschlagen oder State stimmt nicht.'}
+const topics={
+'Prunksalon':['sofa','armchair','bergere chair','chaise longue','settee','console table','side table','marble fireplace','gilded mirror','commode','folding screen','curtain'],
+'Schlafzimmer':['canopy bed','four poster bed','nightstand','wardrobe','dressing table','chest of drawers','bedside lamp','vanity mirror','bed bench','silk curtain'],
+'Bibliothek':['bookcase','writing desk','secretary desk','leather armchair','antique globe','book stack','mantel clock','library ladder','inkwell','desk lamp'],
+'Speisesaal':['dining table','dining chair','sideboard','display cabinet','silver tea set','porcelain plate','wine glass','candelabra','serving tray','table centerpiece'],
+'Beleuchtung':['crystal chandelier','bronze chandelier','wall sconce','candelabra','table lamp','floor lamp','lantern','candle holder'],
+'Teppiche':['Persian carpet','Aubusson rug','Savonnerie carpet','Oriental rug','Heriz carpet','Nain rug','Kashan carpet','silk carpet'],
+'Porzellan':['porcelain vase','Sevres porcelain','Meissen porcelain','decorative urn','vase stand','porcelain figurine','decorative bowl','ginger jar'],
+'Galerie und Kunst':['oil painting','gilded picture frame','marble bust','marble sculpture','portrait painting','antique pedestal','tapestry','bronze statue'],
+'Dekoration':['gilded mirror','mantel clock','silk curtains','console table','antique vase','decorative box','fireplace screen','antique screen','wall tapestry'],
+'Bad':['clawfoot bathtub','marble wash basin','washstand','antique mirror','brass faucet','porcelain pitcher','towel stand'],
+'Schlosspark':['marble fountain','stone urn','garden statue','stone bench','ornamental gate','stone balustrade','garden lantern','stone planter','garden pavilion'],
+'Architekturdetails':['boiserie','ornate wall panel','ceiling medallion','plaster ornament','Corinthian capital','marble column','ornate door','balustrade','marble fireplace','ornate cornice','carved wood panel','decorative frieze']};
+const styles=['antique','French','Louis XV','Louis XVI','Baroque','Neoclassical'];
+
+const inventory=new Map(), UID=/^[a-f0-9]{32}$/i;
+function safeInventory(m){if(!m||typeof m.uid!=='string'||!UID.test(m.uid)||typeof m.name!=='string')return null;return {uid:m.uid.toLowerCase(),name:m.name.slice(0,300),author:String(m.author||'Unbekannt').slice(0,300),username:String(m.username||'').slice(0,200),room:String(m.room||'Sonstige').slice(0,100),license:license(m),url:source(m),triangles:Number.isFinite(m.triangles)?m.triangles:null,bytes:Number.isFinite(m.bytes)?m.bytes:null,filename:String(m.filename||'').slice(0,400),packages:Array.isArray(m.packages)?m.packages.filter(x=>typeof x==='string').slice(0,100):[]}}
+function ingest(m){let n=safeInventory(m);if(!n)return false;let old=inventory.get(n.uid);inventory.set(n.uid,old?{...old,...n,triangles:n.triangles??old.triangles,bytes:n.bytes??old.bytes,packages:[...new Set([...old.packages,...n.packages])]}:n);return !old}
+JSON.parse($('inventorySeed').textContent).forEach(ingest);try{JSON.parse(localStorage.getItem('roissy.inventory.v1.2')||'[]').forEach(ingest)}catch{}
+function ownedId(m){return inventory.has(String(m.uid||'').toLowerCase())||queue.some(x=>x.uid===m.uid&&x.status==='gespeichert')}
+function ownedName(m){return seed.owned.some(n=>norm(n)===norm(m.name))}
+function persistOwned(){try{localStorage.setItem('roissy.inventory.v1.2',JSON.stringify([...inventory.values()]))}catch{$('ownedStatus').textContent='Lokaler Speicher voll; Bestand als JSON sichern.'}}
+function renderOwned(){let q=$('ownedFilter').value.toLowerCase(), root=$('owned');root.replaceChildren();$('countOwned').textContent=inventory.size;for(let m of inventory.values()){if(![m.name,m.room,m.author].join(' ').toLowerCase().includes(q))continue;let row=node('div',null,'item'),t=node('div',null,'text');t.append(node('strong',m.name),node('div',m.room+' · '+m.author,'muted'),node('div',(m.triangles==null?'Geometrie unbekannt':m.triangles.toLocaleString('de-DE')+' Dreiecke')+(m.bytes?' · '+(m.bytes/1048576).toFixed(1)+' MiB':''),m.triangles>250000?'warn':'muted'),link('Original',m.url));row.append(t);root.append(row)}let legacy=seed.owned.filter(n=>![...inventory.values()].some(m=>norm(n)===norm(m.name))&&n.toLowerCase().includes(q));if(legacy.length)root.append(node('p','Weitere Bestandsnamen (UID nicht bestätigt): '+legacy.join(' · '),'muted'))}
+$('ownedFilter').oninput=renderOwned;$('ownedExport').onclick=()=>saveBlob(new Blob([JSON.stringify([...inventory.values()],null,2)],{type:'application/json'}),'ROISSY-BESTAND.json');
+const dec=new TextDecoder();
+async function zipManifest(file){const tail=new Uint8Array(await file.slice(Math.max(0,file.size-65557)).arrayBuffer());let e=-1;const v=new DataView(tail.buffer);for(let i=tail.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===tail.length){e=i;break}if(e<0)throw Error('ZIP-Verzeichnis fehlt.');const size=v.getUint32(e+12,true),off=v.getUint32(e+16,true);if(size>16*1024*1024||off+size>file.size)throw Error('ZIP-Verzeichnis zu groß oder ungültig.');const data=new Uint8Array(await file.slice(off,off+size).arrayBuffer());const d=new DataView(data.buffer);for(let i=0;i+46<=data.length;){if(d.getUint32(i,true)!==0x02014b50)throw Error('Ungültiges ZIP-Verzeichnis.');const len=d.getUint16(i+28,true),extra=d.getUint16(i+30,true),comment=d.getUint16(i+32,true);const name=dec.decode(data.slice(i+46,i+46+len));if(name.split('/').pop()==='manifest.json'){const packed=d.getUint32(i+20,true),raw=d.getUint32(i+24,true),loc=d.getUint32(i+42,true),method=d.getUint16(i+10,true);if(raw>4e6||packed>4e6)throw Error('Manifest zu groß.');const header=new DataView(await file.slice(loc,loc+30).arrayBuffer());if(header.getUint32(0,true)!==0x04034b50)throw Error('ZIP-Eintrag ungültig.');const start=loc+30+header.getUint16(26,true)+header.getUint16(28,true);let blob=file.slice(start,start+packed);if(method===8){if(typeof DecompressionStream==='undefined')throw Error('Bitte manifest.json separat importieren.');blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}else if(method!==0)throw Error('ZIP-Kompression nicht unterstützt.');return JSON.parse(await blob.text())}i+=46+len+extra+comment;}throw Error('manifest.json nicht gefunden.')}
+
+$('ownedImport').onchange=async e=>{let added=0,errors=[];for(let f of e.target.files){try{let data=f.name.toLowerCase().endsWith('.zip')?await zipManifest(f):JSON.parse(await f.text());if(!Array.isArray(data))throw Error('Manifest muss eine Liste sein');for(let m of data)if(m&&ingest({...m,packages:[...(Array.isArray(m.packages)?m.packages:[]),f.name]}))added++}catch(err){errors.push(f.name+': '+err.message)}}persistOwned();renderOwned();renderQueue();refreshResults();$('ownedStatus').textContent=added+' neue Modell-IDs importiert.'+(errors.length?' '+errors.join(' | '):'');e.target.value=''};
+let resultMap=new Map(),autoCancelled=false,searching=false,autoCursor=0,autoSignature='';
+function eligible(raw){let m=meta(raw);let kind=licenseKind(m.license),lf=$('licenseFilter').value,limit=Number($('faceLimit').value);return m.downloadable&&!!kind&&(lf==='both'||kind===lf)&&(!limit||(Number.isFinite(m.triangles)&&m.triangles<=limit))&&(!$('hideOwned').checked||!ownedId(m))}
+function refreshResults(){let rows=[...resultMap.values()].filter(x=>eligible(x.raw));renderResults(rows.map(x=>x.raw),undefined);return rows.length}
+for(let r of Object.keys(topics))$('autoRoom').append(new Option(r,r));for(let a of [...styles,'Rococo','Empire'])$('autoEra').append(new Option(a,a));
+function terms(){let rooms=$('autoRoom').value?[$('autoRoom').value]:Object.keys(topics),eras=$('autoEra').value?[$('autoEra').value]:[...styles,'Rococo','Empire'];let groups=rooms.map(room=>topics[room].flatMap(t=>eras.map(era=>({q:era+' '+t,room}))));let out=[];for(let i=0;i<Math.max(...groups.map(g=>g.length));i++)for(let group of groups)if(group[i])out.push(group[i]);return out}
+function termInfo(){let n=terms().length;$('termInfo').textContent=n+' vorbereitete Suchbegriffe · nächster Suchlauf ab '+(autoCursor+1)+'. Treffer werden nicht ungefragt heruntergeladen.'}
+for(let id of ['autoRoom','autoEra'])$(id).onchange=()=>{autoCursor=0;termInfo()};for(let id of ['hideOwned','faceLimit','licenseFilter'])$(id).onchange=refreshResults;termInfo();
+$('autoStop').onclick=()=>{autoCancelled=true;$('searchStatus').textContent='Suche wird gestoppt…'};
+$('autoStart').onclick=async()=>{if(busy||searching)return;let all=terms(),signature=$('autoRoom').value+'|'+$('autoEra').value;if(signature!==autoSignature){autoSignature=signature;autoCursor=0;resultMap.clear()}if(autoCursor>=all.length){autoCursor=0;resultMap.clear()}let subset=all.slice(autoCursor,autoCursor+Number($('autoCount').value));busy=true;searching=true;autoCancelled=false;$('batch').disabled=true;$('autoAdd').disabled=true;$('autoStart').disabled=true;$('autoStop').disabled=false;let done=0;try{for(let t of subset){if(autoCancelled)break;$('searchStatus').textContent='Suche '+(autoCursor+1)+'/'+all.length+': '+t.q;let rows=await find(t.q);if(autoCancelled)break;for(let raw of rows)if(UID.test(raw.uid||'')&&!resultMap.has(raw.uid)&&resultMap.size<1000)resultMap.set(raw.uid,{raw,room:t.room});autoCursor++;done++;refreshResults();termInfo();if(resultMap.size>=1000)break;await sleep(1000)}$('searchStatus').textContent=done+' Begriffe geprüft · '+refreshResults()+' passende Treffer.'+(autoCancelled?' Suche gestoppt.':'')}catch(e){$('searchStatus').textContent=e.message+' · Fortsetzung beim nächsten Lauf.'}finally{busy=false;searching=false;$('batch').disabled=!!ready;$('autoAdd').disabled=false;$('autoStart').disabled=false;$('autoStop').disabled=true;termInfo()}};
+$('autoAdd').onclick=async()=>{if(busy||searching)return;let selected=[...resultMap.values()].filter(x=>eligible(x.raw)&&!ownedId(x.raw)&&!queue.some(q=>q.uid===x.raw.uid)&&!ownedName(x.raw)).slice(0,10);if(!selected.length){$('searchStatus').textContent='Keine neuen eindeutigen Treffer.';return}if(!confirm(selected.length+' sichtbare Modelle in die Downloadliste übernehmen?'))return;busy=true;$('autoAdd').disabled=true;$('batch').disabled=true;let n=0;try{for(let x of selected){let live=meta(await api('/models/'+x.raw.uid),x.room);if(live.uid===x.raw.uid&&eligible({...x.raw,license:live.license,isDownloadable:live.downloadable,faceCount:live.triangles})&&add(live))n++;await sleep(350)}$('searchStatus').textContent=n+' Modelle zur Downloadliste hinzugefügt.'}catch(e){$('searchStatus').textContent=n+' übernommen · '+e.message}finally{busy=false;$('autoAdd').disabled=false;$('batch').disabled=!!ready;refreshResults()}};
+
+function visible(){let q=$('filter').value.toLowerCase(),r=$('room').value;return seed.candidates.filter(m=>(!r||m.room===r)&&m.name.toLowerCase().includes(q))}function renderCatalog(){let c=$('catalog');c.replaceChildren();for(let m of visible()){let row=node('div',null,'item'),cb=node('input');cb.type='checkbox';cb.checked=picked.has(m.name);cb.setAttribute('aria-label',m.name+' auswählen');cb.onchange=()=>cb.checked?picked.add(m.name):picked.delete(m.name);let t=node('div',null,'text');t.append(node('strong',m.name),node('div',m.room,'muted'));row.append(cb,t,button('Suchen',()=>{$('query').value=m.name;search(m.name,m.room);$('searchForm').scrollIntoView({behavior:'smooth'})}),link('Sketchfab','https://sketchfab.com/search?features=downloadable&type=models&q='+encodeURIComponent(m.name)));c.append(row)}if(!c.children.length)c.append(node('p','Keine Kandidaten.'))}for(let r of new Set(seed.candidates.map(m=>m.room))){let o=node('option',r);o.value=r;$('room').append(o)}$('filter').oninput=renderCatalog;$('room').onchange=renderCatalog;$('selectVisible').onclick=()=>{picked=new Set(visible().slice(0,10).map(x=>x.name));renderCatalog()};$('countCatalog').textContent=seed.candidates.length;renderOwned();renderCatalog();
+async function find(q){let id=q.match(/(?:^|[-/])([a-f0-9]{32})(?:[/?#]|$)/i);if(id)return [await api('/models/'+id[1])];if(/^https?:/i.test(q))throw Error('Bitte vollständigen Modell-Link mit UID oder Originalnamen statt Kurzlink verwenden.');let r=await api('/search?'+new URLSearchParams({type:'models',q,downloadable:'true',count:'24'}));return (r.results||[]).filter(m=>m.isDownloadable===true)}function add(m){if(queue.some(q=>q.uid===m.uid)||ownedId(m))return false;if(!/^[a-f0-9]{32}$/i.test(m.uid)||!m.downloadable||!allowed(m.license)){log('Nicht übernommen: Freigabe/Lizenz prüfen · '+m.name);return false}if(seed.owned.some(n=>norm(n)===norm(m.name))&&!confirm('Dieser Name steht bereits im Bestand. Trotzdem hinzufügen?'))return false;queue.push(m);saveQueue();return true}function renderResults(list,room){let r=$('results');r.replaceChildren();for(let raw of list){let m=meta(raw,room||resultMap.get(raw.uid)?.room||'Sonstige'),row=node('div',null,'item'),t=node('div',null,'text');let img=raw.thumbnails?.images?.find(i=>i.width>=200)||raw.thumbnails?.images?.[0];if(img?.url?.startsWith('https://')){let el=node('img');el.src=img.url;el.alt='';el.loading='lazy';el.referrerPolicy='no-referrer';row.append(el)}let status=node('div','','muted');t.append(node('strong',m.name),node('div',m.author+' · '+m.license.name+(m.triangles?' · '+m.triangles.toLocaleString('de-DE')+' Flächen':''),'muted'),link('Original ansehen',m.url),status);if(m.triangles>250000)t.append(node('span','Hohe Geometrie · iPhone-Optimierung prüfen','tag warn'));let valid=m.downloadable&&allowed(m.license),queued=queue.some(q=>q.uid===m.uid);let owned=ownedId(m);let b=button(owned?'Im Bestand':queued?'In Liste':valid?'Zur Liste':'Lizenz prüfen',async()=>{b.disabled=true;try{let live=meta(await api('/models/'+m.uid),m.room);if(live.uid!==m.uid||!live.downloadable||!allowed(live.license)){status.textContent='Nicht freigegeben: '+(!live.downloadable?'Download nicht verfügbar':live.license.name);b.textContent='Nicht freigegeben';return}if(add(live)||queue.some(q=>q.uid===m.uid)){status.textContent='In Downloadliste übernommen.';b.textContent='In Liste'}else{b.textContent='Zur Liste';b.disabled=false}}catch(e){status.textContent=e.message;b.disabled=false}});b.disabled=owned||queued||!m.downloadable;if(owned)status.textContent='Bereits gesammelt (Modell-ID).';else if(queued)status.textContent='Bereits in Downloadliste.';else if(!m.downloadable)status.textContent='Download nicht freigegeben.';else if(!valid)status.textContent='Lizenzdetails müssen geprüft werden.';row.append(t,b);r.append(row)}}async function search(q,room='Sonstige'){if(busy||searching)return;searching=true;$('searchStatus').textContent='Suche läuft…';$('results').replaceChildren();try{let r=await find(q);resultMap.clear();autoCursor=0;for(let raw of r)if(UID.test(raw.uid||''))resultMap.set(raw.uid,{raw,room});$('searchStatus').textContent=refreshResults()+' passende Treffer · bitte Originalmodell prüfen.'}catch(e){$('searchStatus').textContent=e.message+' · Alternativ direkt auf Sketchfab suchen.'; $('results').append(link('Sketchfab-Suche öffnen','https://sketchfab.com/search?features=downloadable&type=models&q='+encodeURIComponent(q)))}finally{searching=false}}$('searchForm').onsubmit=e=>{e.preventDefault();search($('query').value.trim())};$('resolve').onclick=async()=>{if(busy)return;if(!picked.size){log('Bitte Kandidaten auswählen.');return}busy=true;let selection=seed.candidates.filter(m=>picked.has(m.name)).slice(0,10);$('resolve').disabled=true;try{for(let m of selection){try{let r=await find(m.name),exact=r.filter(x=>norm(x.name)===norm(m.name));if(exact.length===1){let live=meta(await api('/models/'+exact[0].uid),m.room);if(live.uid===exact[0].uid&&(add(live)||queue.some(q=>q.uid===live.uid))){picked.delete(m.name);log('Zugeordnet: '+m.name)}else log('Manuell prüfen: '+m.name+' · '+live.license.name)}else log('Manuell prüfen: '+m.name+' ('+exact.length+' exakte Treffer)')}catch(e){log(m.name+': '+e.message);if(e.status===429||e instanceof TypeError)break}await sleep(600)}}finally{busy=false;$('resolve').disabled=false;renderCatalog()}};
+function renderQueue(){let q=$('queue');q.replaceChildren();$('countQueue').textContent=queue.length;for(let m of queue){let row=node('div',null,'item'),t=node('div',null,'text');t.append(node('strong',m.name),node('div',m.room+' · '+m.author+' · '+m.license.name,'muted'),node('div',ownedId(m)?'Bereits im Bestand · kein erneuter Download':m.status||'offen',ownedId(m)?'ok':'muted'),link('Original',m.url));let b=button('Entfernen',()=>{if(!busy&&!ready){queue=queue.filter(x=>x.uid!==m.uid);saveQueue()}});row.append(t,b);q.append(row)}if(!queue.length)q.append(node('p','Noch keine Modelle ausgewählt.','muted'))}renderQueue();function fileName(s){return s.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,85)||'model'}function credits(list){return list.map(m=>`${m.name}\nUrheber: ${m.author} (${m.username||'–'})\nQuelle: ${m.url}\nLizenz: ${m.license.name} ${m.license.url}\nDatei: ${m.filename||'noch nicht heruntergeladen'}\nÄnderungen: keine durch Downloader\n`).join('\n')}function saveBlob(blob,name){let u=URL.createObjectURL(blob),a=node('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}$('export').onclick=()=>saveBlob(new Blob([credits(queue)],{type:'text/plain;charset=utf-8'}),'ROISSY-URHEBER.txt');
+// ZIP32 (store): original GLB and glTF ZIP are not recompressed.
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});async function crc(blob){let c=0xffffffff;for(let start=0;start<blob.size;start+=1048576){let a=new Uint8Array(await blob.slice(start,start+1048576).arrayBuffer());for(let b of a)c=crcTable[(c^b)&255]^(c>>>8)}return (c^0xffffffff)>>>0}async function zip(entries){let parts=[],central=[],offset=0,cs=0;const enc=new TextEncoder();for(let [name,blob] of entries){let n=enc.encode(name),c=await crc(blob),h=new Uint8Array(30+n.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(12,0x21,true);v.setUint32(14,c,true);v.setUint32(18,blob.size,true);v.setUint32(22,blob.size,true);v.setUint16(26,n.length,true);h.set(n,30);parts.push(h,blob);let ch=new Uint8Array(46+n.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint16(14,0x21,true);cv.setUint32(16,c,true);cv.setUint32(20,blob.size,true);cv.setUint32(24,blob.size,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);ch.set(n,46);central.push(ch);offset+=h.length+blob.size;cs+=ch.length}let e=new Uint8Array(22),ev=new DataView(e.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,offset,true);return new Blob([...parts,...central,e],{type:'application/zip'})}
+async function inspectGlb(blob){let h=new DataView(await blob.slice(0,20).arrayBuffer());if(h.byteLength!==20||h.getUint32(0,true)!==0x46546c67||h.getUint32(4,true)!==2||h.getUint32(8,true)!==blob.size||h.getUint32(16,true)!==0x4e4f534a)throw Error('Ungültiger GLB-Header');let len=h.getUint32(12,true);if(len>blob.size-20||len>16*1048576)throw Error('GLB-JSON ungültig oder zu groß');let g=JSON.parse(await blob.slice(20,20+len).text()),count=0;for(let mesh of g.meshes||[])for(let p of mesh.primitives||[]){let n=g.accessors?.[p.indices??p.attributes?.POSITION]?.count||0,mode=p.mode??4;if(mode===4)count+=Math.floor(n/3);else if(mode===5||mode===6)count+=Math.max(0,n-2)}return {triangles:count,textureCount:g.textures?.length||0,materialCount:g.materials?.length||0}}
+async function fetchArchive(url,max){if(new URL(url).protocol!=='https:')throw Error('Unsicherer Download-Link.');let r=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store'});if(!r.ok)throw Error('Archiv HTTP '+r.status);let length=Number(r.headers.get('content-length'));if(length>max)throw Error('Paketlimit überschritten.');if(!r.body){let b=await r.blob();if(b.size>max)throw Error('Paketlimit überschritten.');return b}let rd=r.body.getReader(),parts=[],size=0;try{while(true){if(cancelled)throw Error('Abgebrochen');let {done,value}=await rd.read();if(done)break;size+=value.length;if(size>max)throw Error('Paketlimit überschritten.');parts.push(value)}return new Blob(parts)}finally{await rd.cancel().catch(()=>{})}}
+$('stop').onclick=()=>{cancelled=true;$('batchStatus').textContent='Abbruch angefordert…'};$('batch').onclick=async()=>{if(busy||ready)return;if(!auth){$('batchStatus').textContent='Bitte zuerst verbinden.';return}let jobs=queue.filter(m=>m.status!=='gespeichert'&&!ownedId(m)).slice(0,5);if(!jobs.length){$('batchStatus').textContent='Keine offenen Modelle.';return}busy=true;cancelled=false;$('batch').disabled=true;$('stop').disabled=false;$('progress').max=jobs.length;$('progress').value=0;let entries=[],completed=[],total=0;try{for(let m of jobs){if(cancelled)break;$('batchStatus').textContent='Lade '+m.name+'…';try{let live=meta(await api('/models/'+m.uid),m.room);if(live.uid!==m.uid||!live.downloadable||!allowed(live.license)||live.author==='Unbekannt')throw Error('Lizenz oder Downloadfreigabe nicht geeignet.');let d=await api('/models/'+m.uid+'/download',true);let f=d.glb?.url?['glb',d.glb]:d.gltf?.url?['zip',d.gltf]:null;if(!f)throw Error('Kein GLB/glTF verfügbar.');if(Number(f[1].size)>LIMIT-total){log('Paketlimit: '+m.name+' übersprungen; einzeln auf Sketchfab laden oder kleineres Paket wählen.');continue}let blob=await fetchArchive(f[1].url,LIMIT-total);let h=new Uint8Array(await blob.slice(0,4).arrayBuffer());if(f[0]==='glb'&&String.fromCharCode(...h)!=='glTF'||f[0]==='zip'&&!(h[0]===80&&h[1]===75))throw Error('Dateisignatur ungültig.');let geometry=f[0]==='glb'?await inspectGlb(blob):{};let filename=fileName(m.room)+'/'+fileName(m.name)+'_'+m.uid.slice(0,8)+'.'+f[0];Object.assign(m,live,geometry,{filename,bytes:blob.size,status:'bereit'});entries.push([filename,blob]);completed.push(m);total+=blob.size;log('Geladen: '+m.name+' · '+(blob.size/1048576).toFixed(1)+' MiB')}catch(e){log(m.name+': '+e.message);if([401,403,429].includes(e.status)||e instanceof TypeError||cancelled)break}finally{$('progress').value++}await sleep(900)}if(completed.length){entries.push(['URHEBER.txt',new Blob([credits(completed)],{type:'text/plain;charset=utf-8'})],['manifest.json',new Blob([JSON.stringify(completed,null,2)],{type:'application/json'})]);$('batchStatus').textContent='ZIP wird erstellt…';ready={blob:await zip(entries),models:completed};$('save').hidden=false;$('batchStatus').textContent=completed.length+' Modelle bereit · ZIP jetzt speichern.'}else $('batchStatus').textContent='Keine Datei geladen. Siehe Protokoll.'}catch(e){$('batchStatus').textContent=e.message;for(let m of completed)m.status='offen'}finally{busy=false;$('stop').disabled=true;$('batch').disabled=!!ready;saveQueue()}};$('save').onclick=()=>{if(!ready)return;saveBlob(ready.blob,'ROISSY-MODELLE-'+new Date().toISOString().replace(/[:.]/g,'-')+'.zip');for(let m of ready.models)m.status='Export angestoßen';let exported=ready.models.slice();ready=null;$('save').hidden=true;$('batch').disabled=false;saveQueue();if(confirm('ZIP in Dateien erfolgreich gespeichert? Nur dann als abgeschlossen markieren.')){for(let m of exported){m.status='gespeichert';ingest(m)}persistOwned();renderOwned();refreshResults();saveQueue()}$('batchStatus').textContent='Export angestoßen. Dateien in Safari prüfen.'};
+</script></body></html>
