@@ -1,0 +1,7 @@
+{
+  "version": "5.8",
+  "file": "models/Chateau-Grand-V5.8-Frontfassade.glb",
+  "triangles": 138575,
+  "format": "GLB",
+  "note": "Neu aus der V5.8-Spielgeometrie exportiert. Vertexfarben; Echtzeit-PBR-Materialien nur in der WebGL-Spielversion."
+}

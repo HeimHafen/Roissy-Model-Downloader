@@ -1,0 +1,15 @@
+{
+  "version": "2.5",
+  "portico": 17,
+  "instances": 17900,
+  "drawcalls": 34,
+  "roomsEG": 18,
+  "roomsOG": 21,
+  "layersEG": 20,
+  "layersOG": 22,
+  "entranceDoors": 3,
+  "glassInstances": 988,
+  "opaqueBehind": 0,
+  "doorLeafCount": 6,
+  "invalidMeshes": 0
+}

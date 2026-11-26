@@ -1,0 +1,11 @@
+{
+  "project": "CHATEAU GRAND 2027",
+  "version": "MaxGame-Palast 2.0",
+  "entry": "index.html",
+  "geometry": "chateau/architecture.js",
+  "originalMaxGame": "maxgame-original.html",
+  "donorAsset": "assets/white-house-structure.glb",
+  "scaleMetres": {"frontWidth": 224, "depth": 217, "highDome": 61},
+  "features": ["4 Geschosse", "2 Seitenfluegel", "Innenhof", "6 Kuppeln", "12 originale kannelierte Portikus-Saeulen", "Mansarddaecher", "Fensteroeffnungen", "Parterregarten", "2 Brunnen"],
+  "limitations": ["nicht fotorealistisches Original der generierten Bildvorlage", "Innenraeume nicht fertig begehbar", "Safari-Grafiktest am Endgeraet noch offen"]
+}

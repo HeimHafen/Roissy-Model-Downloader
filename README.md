@@ -1,22 +1,98 @@
-# Château Grand Roissy – Model Downloader V1.3 Premium Collection
+# Château Grand Roissy – Model Downloader V1.4 · Privates Cloud-Modelllager
 
-## Installation
-Bestehendes Repository `HeimHafen/-Roissy-Model-Downloader` verwenden. Dateien im Root ersetzen, Commit und Push. `.nojekyll` behalten. Kein neues Repository. Die Speicher-Schlüssel für Bestand und Downloadliste sind gegenüber V1.2.1 unverändert; gleiche Browser-Adresse und kein Löschen der Websitedaten vorausgesetzt. API-Token bleibt wie bisher nur im Arbeitsspeicher.
+## Installation (bestehendes Repository)
+Das bestehende Repository `HeimHafen/-Roissy-Model-Downloader` beibehalten.
+Die Dateien dieses Pakets direkt in den Repository-Root übertragen, Commit und Push.
+`.nojekyll` behalten. Kein neues Repository erforderlich. Die Website anschließend
+unter derselben HTTPS-Adresse in Safari öffnen; lokale Bestands-, Such- und
+Favoritendaten bleiben bei unverändertem Browser-Ursprung und ohne Löschen von Website-Daten erhalten.
+Die vorhandenen 55 Seed-Modell-IDs und 95 Katalog-Kandidaten wurden nicht verändert.
 
-## Neu
-- 2.540 Suchkombinationen (20 Suchbereiche, acht Stilpräfixe und zusätzliche Serien-/Herstellersuchen). Suchläufe mit 6/12/24/48/96 Begriffen. Suchposition pro Bereich/Stil lokal gespeichert; Treffer selbst bleiben nur bis zum Neuladen im Arbeitsspeicher. Interessante Treffer als Favoriten sichern.
-- 14 Zielbereiche mit zusammen 700 Modellen, zusätzlich flexible Anbau-Reserve. Vorhandene 55 Modell-IDs übernommen; Raumzuordnungen aus bestehenden Kategorien sind vorläufig und editierbar.
-- Große Original-Miniaturbilder aus der Sketchfab-API, Favoriten, manuelle Bewertung (30/25/20/15/10), Freigabe ab 90/100 bei geeigneter Lizenz und Downloadfreigabe. Keine automatische Behauptung von Fotorealismus.
-- Bis zu zehn geprüfte Premium-Favoriten in die bisherige Downloadliste übernehmen. Direkte manuelle Auswahl und alter Sammeldownload bleiben möglich. Ähnliche Serien suchen erzeugt eine Namens-/Urheber-Suchanfrage; keine Garantie für zusammengehörige Serien.
-- Filter für vorhandene und vorgemerkte Modelle, Lizenz und Flächen; Planungsdatei (Favoriten, Bewertungen, Raumzuordnungen, Suchposition) exportieren/importieren.
-- Paketlimit 120 MiB, bis fünf Modelle pro ZIP unverändert. Originaldateien und Urheberliste werden wie bisher exportiert.
+## Was V1.4 ergänzt
+- Privates Google-Drive-Modelllager: Google Drive erstellt bei der ersten bestätigten
+  Synchronisierung einen eigenen Ordner `Roissy-Modelllager` in deinem Konto.
+  Die App nimmt keine Freigabeänderungen vor und verweigert die Synchronisierung
+  in einen als geteilt erkannten Ordner.
+- Downloadliste oder gesamten Bestand unmittelbar von Sketchfab ins Modelllager sichern.
+  Modell-IDs, die bereits im Cloud-Lager gespeichert sind, werden übersprungen.
+- Weiterhin Lizenz- und Downloadprüfung bei Sketchfab; nur CC BY / CC0.
+  Die Dateien werden nicht verändert; GLB bevorzugt, sonst Original-glTF-ZIP.
+- Einzelmodell bis 120 MiB, Upload in 8-MiB-Abschnitten mit Statusabfrage bei
+  vorübergehenden Fehlern. Kein automatisches Aufwecken oder Hintergrund-Download.
+- Fortsetzen durch erneutes Starten: abgeschlossene Modelle bleiben erhalten; nur fehlende
+  Modelle werden erneut heruntergeladen. Bei Sketchfab-/Drive-Sperren, abgelaufenem
+  Token oder Anfragelimit Anmeldedaten prüfen und später weiterarbeiten.
+- Cloud-Modellliste mit Suchfilter, Namen, Lizenz, Urheber, Modellquelle, Größe und
+  individueller Drive-Datei. JSON-Katalog `ROISSY-MODELLLAGER.json` enthält
+  bestätigte Dateien, Modell-IDs, Raum, Urheber, Lizenz und private Drive-IDs.
+  Der Katalog wird am Ende eines Abgleichs bzw. durch „Cloud-Bestand prüfen“ aktualisiert.
+- Alte ZIP-Funktion in Abschnitt 04 bleibt vollständig erhalten.
+
+## Einmalige Google-Drive-Einrichtung
+Die App sendet Modelle über die offizielle Drive API direkt in dein Google-Konto.
+Die OAuth-Client-ID ist eine öffentliche Anwendungskennung, kein geheimes Passwort.
+
+1. Öffne https://console.cloud.google.com/ und erstelle ein eigenes Google-Cloud-Projekt,
+   z. B. „Roissy Modelllager“. Du musst keine öffentliche Freigabe einrichten.
+2. Aktiviere in diesem Projekt die **Google Drive API**.
+3. Richte den OAuth-Zustimmungsbildschirm ein. Bei einer externen App im Testmodus
+   füge deine eigene Google-E-Mail-Adresse als Testnutzer hinzu.
+4. Erstelle einen OAuth-Client vom Typ **Webanwendung** und trage den unter
+   „Einmalige Google-Drive-Einrichtung“ in V1.4 angegebenen JavaScript-Ursprung
+   exakt ein (nur Schema und Host, ohne Projektpfad).
+5. Kopiere ausschließlich die Client-ID (endet auf `.apps.googleusercontent.com`)
+   in V1.4. Kein Client-Secret eingeben.
+6. Tippe auf „Google Drive verbinden“; beim ersten Laden des Google-Anmeldeskripts
+   kann ein zweites Antippen erforderlich sein. Wähle dein Konto und bestätige
+   den von Google angezeigten Zugriff auf von dieser App erstellte Dateien.
+7. Verbinde Sketchfab wie bisher. Wähle „Downloadliste direkt synchronisieren“
+   für neue ausgewählte Modelle oder „Gesamten Bestand synchronisieren“ für den Altbestand.
+8. Bestätige die Synchronisierung. Lass Safari geöffnet, bis die Statusmeldung erscheint.
+   Für einen ersten Test empfiehlt sich eine kleine Downloadliste.
+9. Öffne „Modelllager öffnen“ und prüfe die originalen Dateien und den JSON-Katalog.
+   Die Verbindung kann jederzeit getrennt werden. Bei einer abgelaufenen Sitzung erneut anmelden.
+
+Offizielle Google-Anleitung zur Web-Client-ID:
+https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid
+
+## Zugriff auf das Modelllager
+Deine Dateien bleiben in deinem privaten Drive-Konto. Diese Erweiterung verbindet
+nur deine Browser-App mit Drive, nicht andere Dienste mit deinem Konto. Ein
+privater Drive-Link allein berechtigt externe Nutzer oder Dienste nicht zum
+Download. Du kannst die Dateien im Drive selbst abrufen und bei Bedarf bewusst
+eine gezielte, von dir autorisierte Übergabe vornehmen; keine öffentlichen
+Links sind voreingestellt. Das JSON-Verzeichnis erleichtert die Auswahl und
+enthält keine Zugangstokens.
+
+## Sicherheit und Grenzen
+- Google-Zugriffsscope `drive.file` statt umfassender Drive-Freigabe.
+  Google- und Sketchfab-Zugangstokens sind nur zur Laufzeit im Arbeitsspeicher.
+  Nur die öffentliche Client-ID wird lokal gespeichert. Das Modelllager wird
+  im angemeldeten Konto erstellt; keine andere Person erhält automatisch Zugriff.
+- Nur offizielle Google-Drive-API als Upload-Ziel zugelassen. OAuth-Popup erfordert
+  eine autorisierte Web-Adresse. Die App verarbeitet die Binärdaten im Browser.
+- Der vorhandene Bestand im Browser war bisher nur eine Metadatenliste. Fehlende
+  Cloud-Modelle müssen erneut authentifiziert bei Sketchfab abgerufen werden.
+  Bestehende ZIP-Dateien werden nicht gelöscht. Falls ein Modell nicht mehr
+  herunterladbar ist, kann das ursprüngliche ZIP weiterhin separat genutzt werden.
+- Speicherplatz im Drive und etwaige Quoten des eigenen Kontos beachten.
+- Bei Nutzung im Spiel müssen Urheber, Quelle und Lizenz für alle Nutzer
+  zugänglich bleiben; Änderungen am Modell sind entsprechend anzugeben.
 
 ## Prüfstand
-JavaScript-Syntax, HTML-ID-Verweise, unveränderte Bestands- und Katalogdaten und ZIP-Integrität geprüft. Node-VM-Test mit simuliertem DOM und API: 55 Modelle, 700 Zielmenge, eindeutige Suchkombinationen, Suche, Favoriten, Freigabe, Übernahme, Duplikatfilter und Speicherung über Neuinitialisierung erfolgreich. Browsernavigation wurde in der Testumgebung blockiert; Live-API, reale Safari-Oberfläche und echter ZIP-Download wurden für diese Version nicht erneut verifiziert. Kein Modell wurde tatsächlich neu heruntergeladen.
+JavaScript-Syntax, unveränderte Seed-/Katalogdaten, IDs, ZIP-Inhalt und
+Dateiübertragung im automatisierten Node-VM-Test mit simulierten HTTP-Antworten
+geprüft. Erfolgreich: OAuth-Verbindungsablauf simuliert, keine Datei schreibt
+beim bloßen Verbinden, private Ordnererstellung, zwei Original-GLB-Übertragungen
+über die Abschnittsgrenze hinweg, HTTP-503-Wiederaufnahme, Lizenz-/Freigabesperre,
+Urheberdaten im Katalog, Wiederholung ohne doppelte Dateien, Altbestandsabgleich
+und Trennen. Keine echte Google-/Sketchfab-Anmeldung oder reale Dateiübertragung
+durchgeführt; mobiler Live-Browser-Test in dieser Umgebung nicht möglich.
+Die neue Funktion ist **implementiert und simuliert getestet**, eine echte
+End-to-End-Prüfung mit deinem Konto steht noch aus.
 
-## Vorgehen
-1. Sketchfab verbinden.
-2. Premium-Suche öffnen, Bereich wählen (z. B. Eingangshalle), 24 Begriffe und Automatisch suchen.
-3. Interessante Treffer als Favoriten markieren und Originalmodelle prüfen. In der Favoritenliste bewerten, Zielraum wählen und geprüfte Favoriten übernehmen.
-4. Nächste fünf Modelle laden, ZIP speichern und das Speichern erst bestätigen, wenn die Datei vorhanden ist.
-5. Planungsdatei gelegentlich sichern. Modell-ZIPs weiterhin separat behalten.
+## V1.3-Funktionen unverändert
+Premium-Suche mit 2.540 Suchkombinationen, 14 Zielbereiche / 700 Modelle,
+Favoriten und manuelle Bewertung, Zielräume, Planungsdatei,
+automatische Zuordnung und bisherige ZIP-Downloads (maximal fünf Modelle
+und 120 MiB je Paket).
